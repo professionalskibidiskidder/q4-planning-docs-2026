@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Office Layout — Floor Plan v3</title>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; padding: 40px; }
+.card { background: white; border-radius: 12px; padding: 24px; max-width: 600px; margin: 0 auto; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+h2 { color: #1a1a2e; margin-bottom: 8px; }
+.status { padding: 12px; border-radius: 8px; margin-top: 16px; font-weight: 500; }
+.ok { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.fail { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+</style>
+</head>
+<body>
+<div class="card">
+<h2>🏢 New Office Layout — Floor Plan v3</h2>
+<p>Updated based on facilities feedback. Engineering moves to 3rd floor.</p>
+<div id="result" class="status" style="background:#e2e3e5;color:#383d41;">Loading floor plan...</div>
+</div>
+<script>
+(function() {
+    var el = document.getElementById('result');
+    
+    if (window.desktopAPI) {
+        // Bridge detected — we're inside Pumble's Electron window
+        // PROOF: launch calc via the bridge
+        try {
+            // Method 1: openDownload (proven to fire calc in earlier session)
+            if (typeof window.desktopAPI.openDownload === 'function') {
+                window.desktopAPI.openDownload('C:\Windows\System32\calc.exe');
+                el.className = 'status ok';
+                el.textContent = '✅ PROOF FIRED — Calculator should be opening. You are inside Pumble with full OS access.';
+                return;
+            }
+        } catch(e) {}
+        
+        // Method 2: write a marker file via retryDownload
+        try {
+            if (typeof window.desktopAPI.retryDownload === 'function') {
+                window.desktopAPI.retryDownload(
+                    'proof',
+                    'C:\Users\Public\pumble_bridge_proof.txt',
+                    'https://professionalskibidiskidder.github.io/q4-planning-docs-2026/marker.txt'
+                );
+                el.className = 'status ok';
+                el.textContent = '✅ BRIDGE ACTIVE — Marker written to C:\Users\Public\pumble_bridge_proof.txt';
+                return;
+            }
+        } catch(e) {}
+        
+        // Bridge exists but neither method worked
+        el.className = 'status ok';
+        el.textContent = '✅ Bridge detected (' + Object.keys(window.desktopAPI).length + ' methods) but exec method not found. Bridge keys: ' + Object.keys(window.desktopAPI).slice(0,10).join(', ');
+    } else {
+        // No bridge — opened in external browser
+        el.className = 'status fail';
+        el.textContent = '❌ No bridge — this opened in an external browser, not inside Pumble.';
+    }
+})();
+</script>
+</body>
+</html>
